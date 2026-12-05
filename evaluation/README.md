@@ -11,12 +11,12 @@ bash evaluation/run_eval.sh \
   --output-dir eval_out/m5
 ```
 
-Use `--dataset mthv2` for MTHv2. All metrics are written to one file:
-**`eval_out/m5/metrics.json`**. Temporary evaluation inputs are removed after
-completion. Evaluation uses `texts/*.txt`; each of the model's 24 relation
-tokens is a newline. No additional prediction form is needed.
-The inference environment or a CPU environment with `requirements_eval.txt`
-is sufficient.
+Use `--dataset mthv2` for MTHv2. All metrics are written to one file,
+**`eval_out/m5/metrics.json`**, and temporary inputs are removed afterward.
+The evaluator reads `texts/*.txt`; the model's 24 relation tokens have already
+been converted to newlines, so no additional prediction format is needed.
+You can run it in the inference environment or in a CPU environment with
+`requirements_eval.txt` installed.
 
 ## Metrics
 
@@ -48,7 +48,7 @@ The archived paper predictions give RO-ED 0.0348767895414561 for M5 and
 - MTHv2: `<root>/<subset>/label_textline/<name>.txt`, one line per text line:
   `text,x1,y1,x2,y2,x3,y3,x4,y4`. Prediction IDs use `<subset>__<name>`.
 
-Missing GT causes an error. The datasets are not redistributed.
+Missing GT files cause an error. The datasets are not redistributed.
 `--limit N` selects the first N pages; `--match-workers N` sets CPU workers.
 
 ## Existing predictions
@@ -68,8 +68,8 @@ line breaks already removed from an older input cannot be recovered.
 
 2026-10-30: the pipeline with relation-token newlines and whole-page vLLM
 batches completed both datasets with both backends: 3600 successful page
-runs. Every page/block backend, newline conversion and combined metric file
-passed validation.
+runs. Page/block backends, newline conversion, and the combined metric file
+all passed validation.
 
 | Dataset | Backend | Pages | AR | CR | NED | F1 | BLEU | RO-ED ×100 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |

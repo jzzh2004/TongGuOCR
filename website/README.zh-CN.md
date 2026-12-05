@@ -2,8 +2,8 @@
 
 [English](README.md) · [主文档](../README.zh-CN.md)
 
-使用 React、TypeScript 和 Vite，独立于 Python 推理环境。需要 Node.js
-22.12 或更新版本；GitHub Pages 工作流使用 Node.js 22。
+项目使用 React、TypeScript 和 Vite，与 Python 推理环境相互独立。
+需要 Node.js 22.12 或更新版本；GitHub Pages 工作流使用 Node.js 22。
 
 ```bash
 cd website
@@ -11,9 +11,9 @@ npm ci
 npm run dev
 ```
 
-`npm test` 执行类型检查、生产构建和内容检查，产物位于 `dist/`。
-`npm run preview` 本地预览生产构建。推送 `main` 或手动触发
-`.github/workflows/deploy.yml` 可部署 GitHub Pages。
+`npm test` 会执行类型检查、生产构建和内容检查，构建产物位于 `dist/`。
+使用 `npm run preview` 可以本地预览生产版本。推送到 `main` 或手动触发
+`.github/workflows/deploy.yml` 后，GitHub Pages 会执行部署。
 
 - `src/content/project.ts`：论文信息、作者、外部链接和图表列表。
 - `src/App.tsx`、`src/styles.css`：页面和样式。

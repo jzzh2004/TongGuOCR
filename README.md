@@ -22,16 +22,20 @@
 
 ## 📖 Introduction
 
-TongGuOCR is a multimodal LLM for OCR of Chinese historical documents — pages
-with complex layouts, rare historical characters (生僻字), and non-trivial
-reading orders. It combines two components:
+TongGuOCR is built for OCR on Chinese historical documents, with a focus on
+complex layouts, rare historical characters (生僻字), and varied reading orders.
+An input page goes through layout analysis, block grouping, and recognition:
 
-- **Layout-aware preprocessing** — a rotated-text-line detector plus a DP
-  block segmentation that groups lines into locally coherent recognition
-  blocks, preserving context while reducing cross-region interference.
-- **Token-augmented recognition** — rare characters get direct single-token
-  representations, and line-to-line transition tokens (e.g. `<left|up>`)
-  explicitly encode reading order during decoding.
+- **Layout-aware preprocessing** — rotated text lines are detected and grouped
+  into coherent recognition blocks with dynamic programming. This keeps useful
+  context while reducing interference between separate regions.
+- **Token-augmented recognition** — rare characters receive single-token
+  representations, while transition tokens such as `<left|up>` record reading
+  order during decoding.
+
+This repository releases the large model used by the demo, together with its
+inference and evaluation code. The small-model pipeline used in the demo is
+made up of several components that are not open sourced at this time.
 
 <div align="left">
   <img src="website/public/paper-assets/figures/figure-2.png" alt="TongGuOCR overview" width="90%">
@@ -44,7 +48,7 @@ reading orders. It combines two components:
 | MTHv2 | **97.93** | **98.33** | **2.05** | **1.51** |
 | M5HisDoc | **93.76** | **94.46** | **6.15** | **3.49** |
 
-See the [paper](https://arxiv.org/abs/2608.07917) for full comparisons.
+See the [paper](https://arxiv.org/abs/2608.07917) for more comparisons and details.
 
 ## Repository structure
 
@@ -91,9 +95,7 @@ bash tools/download_weights.sh modelscope
 ```
 
 The ModelScope repository is on `modelscope.ai`, not `modelscope.cn`.
-While a repository is private, access requires an authorized account:
-set `HF_TOKEN` for Hugging Face or `MODELSCOPE_API_TOKEN` for ModelScope
-International. The script places the seven OCR files in `weights/ocr/`
+The script places the seven OCR files in `weights/ocr/`
 and the detector at `weights/layout/finetune_infer.pth`. Local copies can
 also be placed at these paths.
 

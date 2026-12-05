@@ -15,17 +15,19 @@
   [English](README.md) · 简体中文
 </div>
 
-## 📰 新闻
+## 📰 最新动态
 
 - **[2026-10]** 提供推理代码与评测工具。
 - **[2026-08]** 论文发布于 arXiv。
 
-## 📖 简介
+## 📖 项目简介
 
-TongGuOCR 是面向中文历史文献 OCR 的多模态大模型,针对复杂版面、生僻字与非平凡阅读顺序的页面。框架由两个互补组件构成:
+TongGuOCR 面向中文历史文献识别，重点处理复杂版面、生僻字和多种阅读顺序。一次识别通常会经过版面分析、分块和文字识别几个步骤：
 
-- **版面感知预处理**:旋转文本行检测 + 动态规划分块,把文本行组织为局部连贯的识别块,保留有效上下文的同时抑制跨区域干扰;
-- **词元增强识别**:生僻字获得直接的单字词元表示;行间转移词元(如 `<left|up>`)在解码时显式建模阅读顺序。
+- **版面感知预处理**：检测旋转文本行，并用动态规划将相邻文本行整理成识别块，在保留上下文的同时减少不同区域之间的干扰。
+- **词元增强识别**：为生僻字提供单字词元表示，并用行间转移词元（如 `<left|up>`）记录阅读顺序。
+
+仓库目前开放的是 Demo 使用的大模型及其推理、评测代码。Demo 中使用的小模型 pipeline 由多个组件组成，这些组件暂不随仓库开源。
 
 <div align="left">
   <img src="website/public/paper-assets/figures/figure-2.png" alt="TongGuOCR 总览" width="90%">
@@ -38,7 +40,7 @@ TongGuOCR 是面向中文历史文献 OCR 的多模态大模型,针对复杂版�
 | MTHv2 | **97.93** | **98.33** | **2.05** | **1.51** |
 | M5HisDoc | **93.76** | **94.46** | **6.15** | **3.49** |
 
-完整比较见[论文](https://arxiv.org/abs/2608.07917)。
+更多对比结果和实验设置请参考[论文](https://arxiv.org/abs/2608.07917)。
 
 ## 仓库结构
 
@@ -52,13 +54,12 @@ TongGuOCR 是面向中文历史文献 OCR 的多模态大模型,针对复杂版�
 | `tests/`、`evaluation/tests/` | 推理协议与评测回归测试 |
 | [website/](website/README.zh-CN.md) | 独立项目主页，使用 Node.js 构建 |
 
-## 安装
+## 安装与权重
 
-已验证的软件组合：Linux、Python 3.10、PyTorch 2.10.0（CUDA 12.8）、
-Transformers 5.3.0，以及支持 bf16 的 NVIDIA GPU。安装脚本会配置这些依赖。
-NVIDIA 驱动需兼容所用 CUDA 运行时；本次测试使用驱动 575.64 和 RTX A6000。
-显存占用取决于图像大小和后端，目前尚未确定最低显存要求。
-权重、主环境及安装文件建议预留约 20 GB 磁盘空间；可选 vLLM 环境另需空间。
+下面的组合已经在 Linux 环境中验证过：Python 3.10、PyTorch 2.10.0（CUDA 12.8）、
+Transformers 5.3.0，以及支持 bf16 的 NVIDIA GPU。显存需求会随图片尺寸和推理后端变化，
+目前没有给出最低显存配置。建议为权重、运行环境和安装文件预留约 20 GB 磁盘空间；
+如果启用 vLLM，还需要额外空间。NVIDIA 驱动需要支持所使用的 CUDA 运行时，测试机器使用的是驱动 575.64 和 RTX A6000。
 
 ```bash
 git clone https://github.com/jzzh2004/TongGuOCR.git
@@ -67,13 +68,13 @@ bash tools/setup_env.sh
 conda activate tongguocr
 ```
 
-从 [Hugging Face](https://huggingface.co/jzzh2004/TongGuOCR) 下载最终 Stage 3 权重：
+安装完成后，从 [Hugging Face](https://huggingface.co/jzzh2004/TongGuOCR) 下载最终 Stage 3 权重：
 
 ```bash
 bash tools/download_weights.sh huggingface
 ```
 
-如果无法访问 Hugging Face，可使用
+如果 Hugging Face 访问不稳定，也可以改用
 [ModelScope 国际站](https://modelscope.ai/models/jzzh2004/TongGuOCR)：
 
 ```bash
@@ -81,15 +82,12 @@ python -m pip install modelscope
 bash tools/download_weights.sh modelscope
 ```
 
-ModelScope 权重托管在 `modelscope.ai`，不是 `modelscope.cn`。
-仓库处于私有状态时，需使用有访问权限的账号：Hugging Face 设置 `HF_TOKEN`，
-ModelScope 国际站设置 `MODELSCOPE_API_TOKEN`。
+ModelScope 的权重地址是 `modelscope.ai`，不是 `modelscope.cn`。
 脚本将七个 OCR 文件放入 `weights/ocr/`，检测权重放入
 `weights/layout/finetune_infer.pth`；也可将本地副本放到这些路径。
 
-检测器使用编译后的 `mmcv-full` 扩展。安装脚本优先使用 `wheels/` 中的兼容轮子，
-否则通过本地 CUDA 工具链编译，源码编译可能需要数分钟。
-Python 包下载镜像可通过 `PIP_INDEX` 设置。
+检测器依赖编译后的 `mmcv-full` 扩展。安装脚本会优先使用 `wheels/` 中的兼容轮子，
+找不到时再使用本地 CUDA 工具链编译，这一步可能需要几分钟。需要使用 Python 包镜像时，可以设置 `PIP_INDEX`。
 
 ## 识别
 
@@ -107,7 +105,7 @@ python -m tongguocr -i <page.jpg> -o output/ --print-result
 | `block_crops/<page>/` | 送入识别器的裁剪图 |
 
 例如，`甲乙<left|up>丙丁` 转换为 `甲乙\n丙丁`。
-换行直接来自模型输出，不再按检测行数或标点重新切分文本。
+换行直接沿用模型输出，不会再根据检测行数或标点二次切分。
 
 ### 可选 vLLM 后端
 
